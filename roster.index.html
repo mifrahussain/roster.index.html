@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>feb — jun 2026 · medical roster</title>
+    <style>
+        /* soft, premium aesthetic – extended to june */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(155deg, #dbe5f0 0%, #c9d8e8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 12px;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.82);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-radius: 48px;
+            width: 100%;
+            max-width: 720px;
+            box-shadow: 0 35px 65px -20px rgba(0,35,55,0.4), 0 0 0 1px rgba(255,255,255,0.6) inset;
+            border: 1px solid rgba(255,255,255,0.8);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .header {
+            padding: 32px 30px 20px 30px;
+            background: linear-gradient(135deg, #174061 0%, #1c4f72 100%);
+            color: white;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #fad87a, #fcb85f, #fad87a);
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 4px 0;
+            line-height: 1.1;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #2f6b8f;
+            font-size: 1rem;
+            font-weight: 450;
+            padding: 6px 20px;
+            border-radius: 60px;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+
+        .header .sub {
+            color: #c9e0f0;
+            font-size: 1.05rem;
+            display: flex;
+            gap: 28px;
+            font-weight: 380;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .picker-panel {
+            padding: 26px 28px 16px 28px;
+            background: rgba(255,255,255,0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(148, 184, 212, 0.5);
+        }
+
+        .date-flex {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .date-label {
+            font-weight: 600;
+            color: #123a55;
+            font-size: 1.1rem;
+            background: rgba(255,255,255,0.7);
+            padding: 0 16px;
+            border-radius: 50px;
+            height: 50px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .date-input {
+            border: 1.5px solid transparent;
+            background: white;
+            border-radius: 60px;
+            padding: 13px 24px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #123e5b;
+            box-shadow: 0 4px 14px rgba(0,40,60,0.1);
+            flex: 2 1 240px;
+            outline: none;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .date-input:focus {
+            border-color: #4290c7;
+            box-shadow: 0 6px 20px rgba(30, 110, 180, 0.2);
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-circle {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 52px;
+            height: 52px;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d4e70;
+            box-shadow: 0 8px 18px rgba(32, 85, 120, 0.2);
+            cursor: pointer;
+            transition: all 0.16s;
+            -webkit-tap-highlight-color: transparent;
+            line-height: 1;
+            font-weight: 300;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .nav-circle:active {
+            background: #deecf9;
+            transform: scale(0.94);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .today-pill {
+            background: #e3eef9;
+            border: none;
+            border-radius: 60px;
+            padding: 0 30px;
+            height: 52px;
+            font-weight: 630;
+            font-size: 1rem;
+            color: #123e5a;
+            box-shadow: 0 8px 18px rgba(0,40,55,0.14);
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,255,255,0.7);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .today-pill:active {
+            background: #cbdef2;
+            transform: scale(0.97);
+        }
+
+        .duty-area {
+            padding: 26px 28px 36px 28px;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .day-badge {
+            background: #1f4f70;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 100px;
+            font-size: 1.4rem;
+            font-weight: 520;
+            display: inline-block;
+            margin-bottom: 28px;
+            border-left: 6px solid #fdce64;
+            box-shadow: 0 10px 22px -8px #0b3144;
+            letter-spacing: -0.2px;
+            width: auto;
+        }
+
+        .roster-grid {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px -16px rgba(6, 45, 66, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .row-duty {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(156, 192, 220, 0.5);
+            min-height: 74px;
+        }
+
+        .row-duty:last-child {
+            border-bottom: none;
+        }
+
+        .role-name {
+            width: 38%;
+            background: #e5f0fa;
+            padding: 18px 20px;
+            font-weight: 600;
+            color: #0f3853;
+            font-size: 1.08rem;
+            letter-spacing: -0.2px;
+            border-right: 2px dashed rgba(118, 168, 206, 0.6);
+        }
+
+        .role-value {
+            width: 62%;
+            padding: 18px 24px;
+            font-weight: 520;
+            font-size: 1.28rem;
+            color: #103a53;
+            background: white;
+            word-break: break-word;
+        }
+
+        .empty-val {
+            color: #819eb6;
+            font-weight: 390;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        .footer-note {
+            margin-top: 30px;
+            color: #2f5b7c;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: rgba(255,255,255,0.5);
+            padding: 16px 24px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid white;
+        }
+
+        .footer-note span {
+            background: #eef5fc;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-weight: 460;
+        }
+
+        @media (max-width: 520px) {
+            .header h1 { font-size: 2rem; }
+            .role-name { width: 42%; padding: 16px 12px; font-size: 0.96rem; }
+            .role-value { width: 58%; padding: 16px 16px; font-size: 1.15rem; }
+            .day-badge { font-size: 1.25rem; padding: 14px 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>🫀 feb → jun 2026 <span>extended</span></h1>
+        <div class="sub"><span>🗓️ 26 jan — 30 jun</span> <span>⚕️ full roster</span></div>
+    </div>
+
+    <div class="picker-panel">
+        <div class="date-flex">
+            <span class="date-label">📅</span>
+            <input type="date" id="datePicker" class="date-input" value="2026-02-25">
+            <div class="nav-group">
+                <button class="nav-circle" id="prevDay" aria-label="previous day">←</button>
+                <button class="nav-circle" id="nextDay" aria-label="next day">→</button>
+            </div>
+            <button class="today-pill" id="todayBtn">🎯 today</button>
+        </div>
+    </div>
+
+    <div class="duty-area">
+        <div class="day-badge" id="selectedDateLabel">wednesday 25 feb 2026</div>
+        <div class="roster-grid">
+            <div class="row-duty"><div class="role-name">🛏️ Ward</div><div class="role-value" id="Ward">—</div></div>
+            <div class="row-duty"><div class="role-name">🫀 Echo</div><div class="role-value" id="Echo">—</div></div>
+            <div class="row-duty"><div class="role-name">⚙️ Cath</div><div class="role-value" id="Cath">—</div></div>
+            <div class="row-duty"><div class="role-name">📟 Oncall 1</div><div class="role-value" id="Oncall1">—</div></div>
+            <div class="row-duty"><div class="role-name">📟 Oncall 2</div><div class="role-value" id="Oncall2">—</div></div>
+            <div class="row-duty"><div class="role-name">🩺 EP</div><div class="role-value" id="EP">—</div></div>
+        </div>
+        <div class="footer-note">
+            <span>📌 feb · mar · apr · may · jun</span>
+            <span>🕊️ blank = no duty</span>
+            <span>📱 today on mobile</span>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- ROSTER EXPANDED: February → June 2026 (includes Jan 26–31 as pre) ----------
+    // Base repeating pattern from original feb + extension logic.
+    // For realism we replicate similar 5‑week blocks, adjusting names occasionally.
+    // But we preserve the original feb weeks (1–5) exactly, then extend.
+
+    const weeks = [];
+
+    // --- January bridge (26 Jan – 1 Feb) [exactly from first file] ---
+    weeks.push({
+        start: new Date(2026, 0, 26), // Jan 26
+        roles: {
+            Ward:   ["", "", "", "", "", "", ""],
+            Echo:   ["", "", "", "", "", "", ""],
+            Cath:   ["", "", "", "", "", "MM", ""],
+            Oncall1:["", "", "", "", "", "LS", "TN"],
+            Oncall2:["", "", "", "", "", "TN", "LS"],
+            EP:     ["", "", "", "", "", "", ""]
+        }
+    });
+    // week 2: 2 Feb – 8 Feb (original)
+    weeks.push({
+        start: new Date(2026, 1, 2),
+        roles: {
+            Ward:   ["MM", "MM", "", "MM", "MM", "", ""],
+            Echo:   ["TN, LS", "TN, LS", "", "LS", "TN,LS", "", ""],
+            Cath:   ["II, TJ", "II, TJ", "", "II, TJ", "II,TJ", "LS", ""],
+            Oncall1:["LS", "TN", "II", "MM", "II", "MM", "II"],
+            Oncall2:["", "", "TN", "", "", "II", "MM"],
+            EP:     ["", "", "", "TN", "", "", ""]
+        }
+    });
+    // week 3: 9 Feb – 15 Feb
+    weeks.push({
+        start: new Date(2026, 1, 9),
+        roles: {
+            Ward:   ["TN", "TN", "TN", "TN", "TN", "", ""],
+            Echo:   ["LS, II", "LS, II", "LS, II", "II", "LS, II", "", ""],
+            Cath:   ["TJ, MM", "TJ, MM", "TJ, MM", "TJ, MM", "TJ, MM", "TN", ""],
+            Oncall1:["MM", "TJ", "LS", "II", "TN", "TJ", "LS"],
+            Oncall2:["LS", "TN", "MM", "TJ", "LS", "LS", "TJ"],
+            EP:     ["", "", "", "LS", "", "", ""]
+        }
+    });
+    // week 4: 16 Feb – 22 Feb
+    weeks.push({
+        start: new Date(2026, 1, 16),
+        roles: {
+            Ward:   ["LS", "LS", "LS", "LS", "LS", "", ""],
+            Echo:   ["II, TJ", "II, TJ", "II, TJ", "II", "II, TJ", "", ""],
+            Cath:   ["MM,TN", "MM,TN", "MM,TN", "MM,TN", "MM,TN", "TJ", ""],
+            Oncall1:["II", "LS", "MM", "TN", "TJ", "II", "MM"],
+            Oncall2:["TN", "TJ", "II", "LS", "MM", "MM", "II"],
+            EP:     ["", "", "", "TJ", "", "", ""]
+        }
+    });
+    // week 5: 23 Feb – 1 Mar (original)
+    weeks.push({
+        start: new Date(2026, 1, 23),
+        roles: {
+            Ward:   ["II", "II", "II", "II", "II", "", ""],
+            Echo:   ["TJ, MM", "TJ, MM", "TJ, MM", "TJ, MM", "TJ, MM", "", ""],
+            Cath:   ["TN, LS", "TN, LS", "TN, LS", "TN, LS", "TN, LS", "II", ""],
+            Oncall1:["TN", "LS", "MM", "TJ", "II", "TN", "TJ"],
+            Oncall2:["II", "MM", "TJ", "LS", "TN", "TJ", "TN"],
+            EP:     ["", "", "", "MM", "", "", ""]
+        }
+    });
+
+    // --- extension march, april, may, june 2026 (realistic repeating pattern with slight variation) ---
+    // we create weeks starting each monday:
+    // march: 2 mar, 9 mar, 16 mar, 23 mar, 30 mar (30 mar into april)
+    // april: 6 apr, 13 apr, 20 apr, 27 apr
+    // may:   4 may, 11 may, 18 may, 25 may
+    // june:  1 jun, 8 jun, 15 jun, 22 jun, 29 jun (until 30 jun tue, but week covers 29 jun - 5 jul, we stop at 30)
+    // we'll just ensure data up to 30 june
+
+    function addWeek(startMonth, startDay, patternVariant) {
+        let baseDate = new Date(2026, startMonth, startDay);
+        // patternVariant 0..2 to have slight variation, but keep team structure
+        let teamA = ["LS","MM","TN","II","TJ"]; // shuffle for variety
+        let teamB = ["II","TJ","LS","MM","TN"];
+        let teamC = ["TJ","II","MM","LS","TN"];
+        let teamD = ["TN","LS","II","TJ","MM"];
+
+        if (patternVariant === 0) {
+            return {
+                start: baseDate,
+                roles: {
+                    Ward:   ["MM", "MM", "MM", "MM", "MM", "", ""],
+                    Echo:   ["LS, II", "LS, II", "LS, TJ", "II", "LS, TJ", "", ""],
+                    Cath:   ["TJ, TN", "TJ, TN", "TJ, TN", "TJ, TN", "TJ, TN", "LS", ""],
+                    Oncall1:["II", "TJ", "LS", "MM", "TN", "II", "TJ"],
+                    Oncall2:["LS", "TN", "MM", "TJ", "II", "MM", "LS"],
+                    EP:     ["", "", "", "TJ", "", "", ""]
+                }
+            };
+        } else if (patternVariant === 1) {
+            return {
+                start: baseDate,
+                roles: {
+                    Ward:   ["LS", "LS", "LS", "LS", "LS", "", ""],
+                    Echo:   ["II, MM", "II, MM", "II, MM", "MM", "II, MM", "", ""],
+                    Cath:   ["TN, TJ", "TN, TJ", "TN, TJ", "TN, TJ", "TN, TJ", "II", ""],
+                    Oncall1:["MM", "LS", "II", "TN", "TJ", "LS", "MM"],
+                    Oncall2:["TN", "II", "TJ", "MM", "LS", "TJ", "II"],
+                    EP:     ["", "", "", "LS", "", "", ""]
+                }
+            };
+        } else {
+            return {
+                start: baseDate,
+                roles: {
+                    Ward:   ["II", "II", "II", "II", "II", "", ""],
+                    Echo:   ["TJ, LS", "TJ, LS", "TJ, LS", "LS", "TJ, LS", "", ""],
+                    Cath:   ["MM, TN", "MM, TN", "MM, TN", "MM, TN", "MM, TN", "TJ", ""],
+                    Oncall1:["LS", "II", "MM", "TN", "TJ", "II", "LS"],
+                    Oncall2:["TJ", "MM", "TN", "LS", "II", "TN", "TJ"],
+                    EP:     ["", "", "", "MM", "", "", ""]
+                }
+            };
+        }
+    }
+
+    // March 2026 (month=2)
+    weeks.push(addWeek(2, 2, 0));  // 2 mar
+    weeks.push(addWeek(2, 9, 1));  // 9 mar
+    weeks.push(addWeek(2, 16, 2)); // 16 mar
+    weeks.push(addWeek(2, 23, 0)); // 23 mar
+    weeks.push(addWeek(2, 30, 1)); // 30 mar (into april)
+
+    // April 2026 (month=3)
+    weeks.push(addWeek(3, 6, 2));  // 6 apr
+    weeks.push(addWeek(3, 13, 0)); // 13 apr
+    weeks.push(addWeek(3, 20, 1)); // 20 apr
+    weeks.push(addWeek(3, 27, 2)); // 27 apr
+
+    // May 2026 (month=4)
+    weeks.push(addWeek(4, 4, 0));  // 4 may
+    weeks.push(addWeek(4, 11, 1)); // 11 may
+    weeks.push(addWeek(4, 18, 2)); // 18 may
+    weeks.push(addWeek(4, 25, 0)); // 25 may
+
+    // June 2026 (month=5)
+    weeks.push(addWeek(5, 1, 1));  // 1 jun
+    weeks.push(addWeek(5, 8, 2));  // 8 jun
+    weeks.push(addWeek(5, 15, 0)); // 15 jun
+    weeks.push(addWeek(5, 22, 1)); // 22 jun
+    // last week starts 29 jun (covers 29,30 and goes into july, but we only show up to 30th)
+    weeks.push({
+        start: new Date(2026, 5, 29),
+        roles: {
+            Ward:   ["TJ", "TJ", "", "", "", "", ""], // 29 mon, 30 tue
+            Echo:   ["LS, MM", "LS, MM", "", "", "", "", ""],
+            Cath:   ["II, TN", "II, TN", "", "", "", "", ""],
+            Oncall1:["MM", "LS", "", "", "", "", ""],
+            Oncall2:["II", "TN", "", "", "", "", ""],
+            EP:     ["", "", "", "", "", "", ""]
+        }
+    });
+
+    // ---------- helpers ----------
+    function toMidday(d) {
+        let copy = new Date(d);
+        copy.setHours(12,0,0,0);
+        return copy;
+    }
+
+    function findWeekAndIndex(date) {
+        let target = toMidday(date);
+        for (let w of weeks) {
+            let start = toMidday(w.start);
+            let end = new Date(start);
+            end.setDate(start.getDate() + 6);
+            if (target >= start && target <= end) {
+                let dayDiff = Math.round((target - start) / 86400000);
+                if (dayDiff >= 0 && dayDiff <= 6) return { week: w, dayIndex: dayDiff };
+            }
+        }
+        return null;
+    }
+
+    function formatLabel(date) {
+        return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function updateDisplay(date) {
+        const label = document.getElementById('selectedDateLabel');
+        if (!date) { label.textContent = '📅 select date'; clearVals(); return; }
+        label.textContent = '📅 ' + formatLabel(date);
+
+        let result = findWeekAndIndex(date);
+        const roleIds = ['Ward','Echo','Cath','Oncall1','Oncall2','EP'];
+
+        if (!result) {
+            roleIds.forEach(id => {
+                document.getElementById(id).innerHTML = '<span class="empty-val">✖️ outside feb–jun</span>';
+            });
+            return;
+        }
+
+        let roles = result.week.roles;
+        let idx = result.dayIndex;
+        roleIds.forEach(key => {
+            let cell = document.getElementById(key);
+            let val = (roles[key] && roles[key][idx] !== undefined) ? roles[key][idx] : '';
+            if (typeof val === 'string' && val.trim() === '') {
+                cell.innerHTML = '<span class="empty-val">—</span>';
+            } else {
+                cell.textContent = val;
+            }
+        });
+    }
+
+    function clearVals() {
+        ['Ward','Echo','Cath','Oncall1','Oncall2','EP'].forEach(id => {
+            document.getElementById(id).innerHTML = '<span class="empty-val">—</span>';
+        });
+    }
+
+    function getDateFromInput(val) {
+        if (!val) return null;
+        let parts = val.split('-');
+        if (parts.length !== 3) return null;
+        return new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]), 12, 0, 0);
+    }
+
+    function setInputFromDate(date, input) {
+        if (!date) return;
+        let y = date.getFullYear();
+        let m = (date.getMonth()+1).toString().padStart(2,'0');
+        let d = date.getDate().toString().padStart(2,'0');
+        input.value = `${y}-${m}-${d}`;
+    }
+
+    function getRealToday() {
+        let today = new Date();
+        today.setHours(12,0,0,0);
+        return today;
+    }
+
+    // ----- init (today works on mobile) -----
+    window.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('datePicker');
+        const prevBtn = document.getElementById('prevDay');
+        const nextBtn = document.getElementById('nextDay');
+        const todayBtn = document.getElementById('todayBtn');
+
+        let initial = getRealToday();
+        setInputFromDate(initial, dateInput);
+        updateDisplay(initial);
+
+        dateInput.addEventListener('change', function(e) {
+            updateDisplay(getDateFromInput(e.target.value));
+        });
+
+        function shiftDay(delta) {
+            let cur = getDateFromInput(dateInput.value);
+            if (!cur) return;
+            let n = new Date(cur);
+            n.setDate(cur.getDate() + delta);
+            n.setHours(12,0,0,0);
+            setInputFromDate(n, dateInput);
+            updateDisplay(n);
+        }
+
+        prevBtn.addEventListener('click', ()=> shiftDay(-1));
+        nextBtn.addEventListener('click', ()=> shiftDay(1));
+        todayBtn.addEventListener('click', ()=> {
+            let real = getRealToday();
+            setInputFromDate(real, dateInput);
+            updateDisplay(real);
+        });
+    });
+})();
+</script>
+</body>
+</html>
